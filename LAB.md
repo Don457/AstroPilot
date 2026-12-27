@@ -51,3 +51,6 @@ python -m pilot --offline --gaia path/to/GaiaSource.parquet --out out/local
 - [LEO-Vetter 教学数据](https://github.com/mkunimoto/LEO-Vetter/tree/26c665699a7ecc41d9e3765feba421e117226f70/tutorials) · [RadVel](https://github.com/California-Planet-Search/radvel)
 - 数据及上游代码权利由各自提供方保留。使用测量结果时请引用原始数据和研究。
 
+## OrbitTriage 交换格式
+
+运行 python -m pilot.export 将已校验缓存转换到 out/orbitriage。bridge.json 记录文件摘要、时间约定和星历。测光包含 day,flux,sigma。速度包含 day,rv_kms,sigma_kms，分 train、round1 至 round3 和 holdout。HARPS-N 按 BJD 处理，FEROS 为 HJD。不可直接拼接时间轴。K2-131 周期短于队友默认搜索范围，须用定向星历。输出不含 Gaia 沿扫描残差，不能直接传给天体测量联合拟合。数据保持本地。

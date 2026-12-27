@@ -16,16 +16,8 @@ def search(path):
 
 
 def evaluate(filename, t, y, s, quality):
-    ok = (quality == 0) & np.isfinite(t + y + s) & (s > 0) & (y > 0)
-    t, y, s = t[ok], y[ok], s[ok]
     directed = filename.startswith("ktwo")
-    if len(t) < 100:
-        raise ValueError("Insufficient light curve coverage")
-    trend = median_filter(y, 25 if directed else 61, mode="nearest")
-    keep = np.abs(y / trend - 1) < (0.003 if directed else 0.05)
-    if keep.sum() < 100:
-        raise ValueError("Too few cadences after detrending")
-    t, f, err = t[keep], (y / trend)[keep], (s / trend)[keep]
+    t, f, err = normalize(t, y, s, quality, directed)
     periods = np.linspace(0.366, 0.373, 701) if directed else np.linspace(1, 6, 5001)
     widths = [0.03, 0.04, 0.05, 0.06] if directed else np.arange(0.08, 0.19, 0.02)
     bls = BoxLeastSquares(t, f, err)
@@ -107,3 +99,17 @@ def control_tables(folder, min_mes=10.0, max_odd=3.0):
             by_period=by_period,
         )
     return output
+
+
+def normalize(t, y, s, quality, directed=False):
+    """Shared reduction for BLS and the OrbitTriage CSV export."""
+    ok = (quality == 0) & np.isfinite(t + y + s) & (s > 0) & (y > 0)
+    t, y, s = t[ok], y[ok], s[ok]
+    if len(t) < 100:
+        raise ValueError("Insufficient light curve coverage")
+    trend = median_filter(y, 25 if directed else 61, mode="nearest")
+    keep = np.abs(y / trend - 1) < (0.003 if directed else 0.05)
+    if keep.sum() < 100:
+        raise ValueError("Too few cadences after detrending")
+    t, f, err = t[keep], (y / trend)[keep], (s / trend)[keep]
+    return t, f, err
