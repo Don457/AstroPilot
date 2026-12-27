@@ -1,0 +1,47 @@
+{
+  "k2-131.txt": {
+    "url": "https://raw.githubusercontent.com/California-Planet-Search/radvel/47a3e2d684608f7c572316e2c3876338f19372b4/example_data/k2-131.txt",
+    "bytes": 2322,
+    "sha256": "f15ec083ca498ca944365902971b2dfb41989ce5319264807ea3e695118967e9"
+  },
+  "scr_subset.csv": {
+    "url": "https://raw.githubusercontent.com/mkunimoto/LEO-Vetter/26c665699a7ecc41d9e3765feba421e117226f70/tutorials/scr_subset.csv",
+    "bytes": 20007716,
+    "sha256": "3e4c876ecbcf8a5144cc03b56915f85a08dbbceebcdb4da7c9d18817ed11c8e0"
+  },
+  "obs_subset.csv": {
+    "url": "https://raw.githubusercontent.com/mkunimoto/LEO-Vetter/26c665699a7ecc41d9e3765feba421e117226f70/tutorials/obs_subset.csv",
+    "bytes": 19870762,
+    "sha256": "56bfd998e9e1475ac9a6d958f61be186799ba30126c766b09297360a0df9b3d7"
+  },
+  "inj_subset.csv": {
+    "url": "https://raw.githubusercontent.com/mkunimoto/LEO-Vetter/26c665699a7ecc41d9e3765feba421e117226f70/tutorials/inj_subset.csv",
+    "bytes": 19932465,
+    "sha256": "633d8147159e86deb29919ec1caef8d83ecaf6fc7437cd5a658a6726bbc22d30"
+  },
+  "kplr011446443-2009166043257_llc.fits": {
+    "url": "https://stpubdata.s3.amazonaws.com/kepler/public/lightcurves/0114/011446443/kplr011446443-2009166043257_llc.fits",
+    "bytes": 192960,
+    "sha256": "10bfca91bdd928deda2e638de7a27cdc940b879452408a96b5be6146944639e9"
+  },
+  "kplr008191672-2009166043257_llc.fits": {
+    "url": "https://stpubdata.s3.amazonaws.com/kepler/public/lightcurves/0081/008191672/kplr008191672-2009166043257_llc.fits",
+    "bytes": 192960,
+    "sha256": "71a3ecb678bc394b42fd3b3072eb1f65fcacf88ad829547eba2745469298bd96"
+  },
+  "kplr010666592-2009166043257_llc.fits": {
+    "url": "https://stpubdata.s3.amazonaws.com/kepler/public/lightcurves/0106/010666592/kplr010666592-2009166043257_llc.fits",
+    "bytes": 192960,
+    "sha256": "37faa7dc82fa5d9ec6d794369d93def0d78a49c91e61cf19bb4cafe571bb8f6c"
+  },
+  "ktwo228732031-c102_llc.fits": {
+    "url": "https://stpubdata.s3.amazonaws.com/k2/public/lightcurves/c102/228700000/32000/ktwo228732031-c102_llc.fits",
+    "bytes": 368640,
+    "sha256": "ff42ed330d3dcd426f480417f974df3f51bb2ff1e5c3ab20c1b0f40829391a8c"
+  },
+  "all_data.csv": {
+    "url": "https://raw.githubusercontent.com/pranav-nagarajan/Gaia-BH1-Precision-RVs/main/all_data.csv",
+    "bytes": 5911,
+    "sha256": "7e97b46f9b08fe5bc4462f120dcb8cfa3f55f9cfbcedd5a87f043f5b18b244fc"
+  }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AstroPilot · 档案回放</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6f5;margin:0;color:#142f3d;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}main,header>div{max-width:1160px;margin:auto;padding:26px}header{background:#0e2938;color:white}header div{position:relative}h1{font-size:clamp(26px,4vw,44px);margin:22px 0 8px;letter-spacing:-.04em}h2{font-size:23px;margin:6px 0 15px}header p{color:#c0d5df;margin:0 0 16px}small,.tag{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.08em;color:#08796e}header small{color:#7ae5cf}section{margin:0 0 36px}article,.panel{padding:20px;background:white;border:1px solid #dce5e5;border-radius:12px}article h3{margin:2px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(222px,1fr));gap:12px}svg{display:block;width:100%;margin:10px 0}label{display:flex;align-items:center;gap:8px}select,button{background:white;border:1px solid #c5d3d8;color:#0c3c46;font:inherit;padding:7px 12px;border-radius:7px}button{cursor:pointer}.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:12px 0 18px}input{accent-color:#08796e}p,summary{margin:10px 0}.hint{color:#506874;font-size:14px}.scroll{overflow:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap}td,th{padding:10px 14px;text-align:right;border-bottom:1px solid #e3e9ec}th{font-size:13px;color:#55707c}td:first-child,th:first-child{text-align:left}tr.sel{background:#e2f6ef;color:#006453}details{border-top:1px solid #e3e9ec;padding:4px 0}summary{cursor:pointer;font-weight:600}.warn{border-left:3px solid #d6973d;padding:6px 14px;color:#824900;background:#fff7e8}.num{font:600 24px ui-monospace,monospace}footer{padding:8px 0 36px;color:#547181}a{color:#08796e} @media(max-width:560px){main,header>div{padding:15px}.panel{padding:12px}.bar{gap:8px}td,th{padding:8px}}
+</style>
+<header><div><small>ASTROPILOT　 /　 ARCHIVE LAB　　 0.2</small><h1>把下一次观测留给谁？</h1><p>用真实档案逐轮回放决策。两组历史观测按轮次对齐，共享虚拟预算，并非同一夜的实际排期。</p></div></header>
+<main>
+<section><small>01　/　PHOTOMETRY</small><h2>光变曲线里有重复的信号吗？</h2><div id="curves" class="grid"></div>
+<p class="hint">横轴为轨道相位 −0.5 至 +0.5，纵轴为分箱相对通量，单位 ppm，各图独立缩放。诊断通过不能证认行星。展开每个目标可查看奇偶事件与反相深度。</p>
+<p class="warn" id="drift"></p><details><summary>在首个目标的真实采样时间上注入模拟凌星</summary><div id="inj"></div><p class="hint">合成通量与实际观测分开。三种周期、两种相位，周期相对偏差小于 1% 记为找回，半周期与倍周期单列。零深度只作对照，BLS 总会返回一个峰。</p></details></section>
+<section><small>02　/　SCHEDULING</small><h2>同一笔预算，三种用法</h2>
+<div class="panel"><div class="bar"><label>预算 <input id="budget" type="range" min="0" value="3"><b id="amount"></b></label><label>行星星历<select id="mode"><option value="photometry">本次测光估计</option><option value="reference">RadVel 示例先验</option></select></label><label>查看决策<select id="policy"><option value="gain">单位成本增益</option><option value="rotate">轮换＋增益选时</option><option value="fixed">轮换＋固定中点</option></select></label></div>
+<div id="scores"></div><p class="hint" id="limits"></p><div id="steps"></div></div></section>
+<section id="ctrl"><small>03　/　CONTROLS</small><h2>同一筛选规则会留下什么？</h2><div class="panel"><label>最低 MES <select id="mes"><option>8</option><option selected>10</option><option>12</option><option>15</option></select></label><div id="table"></div><p class="hint">LEO-Vetter 教学子集，逐级筛选。至少三次事件，奇偶深度差显著性绝对值 ≤ 3。留存率的分母是子集记录数，不能当作巡天完备度、真实行星占比或假阳性率。</p></div></section>
+<section><small>04　/　ORBIT</small><h2>Gaia BH1 全样本事后核对</h2><div id="fit" class="grid"></div><p class="hint">仅 FEROS 单线视向速度，周期搜索范围 160–210 天。这里的质量函数不是黑洞质量。全样本参数未传回排程器。</p><div class="panel"><h3>跨仪器检验</h3><div id="ext"></div><p class="hint">固定 FEROS 轨道，按各仪器最早约三分之一的记录校正速度零点，再检验剩余记录。时间区间可能重叠，仪器之间并非严格时间外推。</p></div></section>
+<section id="gaia"></section>
+<footer>结果来自本地计算。<a href="report.json">数值记录</a>　<a href="events.jsonl">决策日志</a>　<a href="manifest.json">版本与数据指纹</a></footer></main>
+<script>
+const d=__PAYLOAD__;
+const el=k=>document.getElementById(k),fmt=(n,p=3)=>n==null?'—':n.toFixed(p);
+const table=(head,rows,active=-1)=>'<div class="scroll"><table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr class="'+(active===i?'sel':'')+'">'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+function plot(points){
+ const yy=points.map(p=>p[1]),lo=Math.min(...yy),hi=Math.max(...yy);
+ const path=points.map(([x,y])=>[(x+.5)*230+5,78-(y-lo)*70/(hi-lo||1)].join(',')).join(' ');
+ return '<svg viewBox="0 0 240 94" role="img" aria-label="相位折叠曲线"><path d="M120 0V85 M5 84H235" stroke="#d8e6e6"/><polyline fill="none" stroke="#008675" stroke-width="1.8" points="'+path+'"/></svg>';
+}
+el('curves').innerHTML=d.phot.map(x=>`<article><small>${x.mode==='directed'?'星历引导':'固定网格搜索'}</small><h3>${x.target}</h3><span class="num">${fmt(x.period_d,5)} d</span>${plot(x.curve)}${x.events} 次覆盖 · ${fmt(x.depth_ppm,0)} ppm<details><summary>诊断详情</summary>奇 / 偶深度 ${fmt(x.odd_ppm,0)} / ${fmt(x.even_ppm,0)} ppm<br>反相深度 ${fmt(x.opposite_ppm,0)} ppm<br>保留 ${x.samples} 点，剔除 ${x.discarded} 点<br>${x.flags.join(' / ')||'未触发当前规则'}</details></article>`).join('');
+const ref=d.runs[0],names={gain:'单位成本增益',rotate:'轮换＋增益选时',fixed:'轮换＋固定中点'};
+el('drift').textContent='K2-131 限定在 0.366–0.373 天复查。按最后一个 RV 时刻计算，两种星历相差约 '+fmt(Math.abs(ref.phase_drift_cycles))+' 个周期。切换星历查看影响。';
+el('budget').max=d.runs.length-1;
+function update(){
+ const r=d.runs[+el('budget').value], ex=r.experiments[el('mode').value],p=el('policy').value,keys=Object.keys(names);
+ el('amount').textContent=r.budget;
+ el('scores').innerHTML=table(['策略','观测次序','余量','BH1 误差 (km/s)','K2 误差 (m/s)'],keys.map(k=>[names[k],ex[k].actions.map(a=>a.chosen.target).join(' → ')||'不追加',ex[k].remaining,fmt(ex[k].scores['Gaia BH1'].rmse),fmt(ex[k].scores['K2-131'].rmse)]),keys.indexOf(p));
+ el('limits').textContent='表内为留出 RV 的 RMSE，越低越好。BH1 留出 3 点，K2 留出 7 点，量纲不同，不能相加。单次成本分别为 '+r.costs['Gaia BH1']+' 和 '+r.costs['K2-131']+'，K2 额外噪声假设为 '+r.jitter_ms+' m/s。';
+ el('steps').innerHTML=ex[p].actions.map((a,i)=>{const c=a.chosen,u=c.target==='K2-131'?'m/s':'km/s';return `<details ${i===0?'open':''}><summary>第 ${i+1} 轮　${c.target}　·　预测 ${fmt(c.predicted)} → 实测 ${fmt(a.observed)} ${u}</summary><p>更新后${c.target==='K2-131'?'有符号正弦系数 '+fmt(a.after[1])+' m/s':'周期 '+fmt(a.after[0],5)+' 天'}，剩余预算 ${a.remaining}。</p>${table(['目标','时刻¹','模型 σ²','成本','增益 / 成本'],a.options.map(o=>[o.target,fmt(o.time,5),fmt(o.sigma,4),o.cost,fmt(o.score,5)]),a.options.findIndex(o=>o.target===c.target&&o.index===c.index))}<p class="hint">¹ BH1 为 HJD，K2 采用原表时间，按 BJD 处理。² 各用本目标速度单位。绿色为实际选项。</p></details>`}).join('')||'<p>没有可用机时，仅使用初始观测。</p>';
+}
+function controls(){
+ if(!d.controls){el('ctrl').hidden=true;return}
+ const c=d.controls[el('mes').value];
+ el('table').innerHTML=table(['来源','输入','有效值','覆盖','信号','奇偶检验后','留存率'],Object.entries(c).map(([k,v])=>[{inj:'注入',scr:'打乱',obs:'观测'}[k],v.total,v.finite,v.coverage,v.signal,v.retained,fmt(100*v.retained/v.total,1)+'%']));
+}
+const f=ref.full_feros;
+el('fit').innerHTML=[['周期 / d',f.period_d],['偏心率',f.eccentricity],['半振幅 / km s⁻¹',f.semiamplitude_kms],['质量函数 / M☉',f.mass_function_solar]].map(([k,v])=>`<article>${k}<br><b class="num">${fmt(v,4)}</b></article>`).join('');
+if(d.gaia){const g=d.gaia,m=g.matched_control;el('gaia').innerHTML='<small>05　/　LOCAL GAIA</small><h2>本地星表覆盖检查</h2><div class="panel">'+table(['G 星等','星表行数','有有限 RV 值','覆盖比例'],g.coverage.map(([n,v],i)=>[['<12','12–15','15–18','≥18'][i],n,v,n?fmt(100*v/n,3)+'%':'—']))+'<p>单分区统计，不能外推全天。'+(m?'自行传播自洽检验（合成对照位置），唯一匹配 '+m.raw.unique+' → '+m.corrected.unique+'，歧义 '+m.corrected.ambiguous+'。':'')+'不用于黑洞判定。</p></div>'}
+el('inj').innerHTML=table(['深度 ppm','试验','找回','谐波','未找回'],[0,80,400,2000].map(z=>{let a=d.injections.filter(e=>e.ppm===z);return [z,a.length,...['period','alias','miss'].map(k=>z?a.filter(e=>e.status===k).length:'—')]}));
+el('ext').innerHTML=table(['仪器','校准点','检验点','零点 km/s','RMSE km/s','典型报告误差 km/s'],Object.entries(f.external).map(([k,v])=>[k,v.calibration,v.test,fmt(v.offset_kms,4),fmt(v.rmse_kms,4),fmt(v.median_error_kms,4)]));
+el('mode').onchange=el('policy').onchange=el('budget').oninput=update;el('mes').onchange=controls;update();controls();
+</script></html>

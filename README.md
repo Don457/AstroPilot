@@ -1,5 +1,7 @@
 # AstroPilot
 
+**0.2 · [档案回放实验室](LAB.md)**　运行 `python -m pilot`，打开 `out/lab/index.html`。用真实 Kepler 与 K2 光变、K2-131 和 Gaia BH1 视向速度，对比多目标预算策略、注入与打乱对照。支持本地 GaiaSource 分区检查及自定义观测窗口。下方保留 0.1 单目标基线。
+
 **下一次光谱观测，选哪一天？** 用 Kepler 真实光变搜索凌星，再用 Gaia BH1 的历史光谱回放有限预算下的选时决策。
 
 A reproducible transit search and single-target radial-velocity scheduling experiment. Two independent archive cases, CPU only, no API key.
