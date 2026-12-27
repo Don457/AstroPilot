@@ -1,0 +1,5 @@
+target,jd,scale,cost,forecast_sigma
+Gaia BH1,2460228.75,HJD,25,0.10
+Gaia BH1,2460262.65,HJD,40,0.08
+K2-131,2457851.54,BJD,20,4.0
+K2-131,2457853.56,BJD,30,3.0
